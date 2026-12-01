@@ -15,7 +15,7 @@ const apply = process.argv.includes('--apply');
 const tl = JSON.parse(fs.readFileSync('timeline.json', 'utf8'));
 const W = 270, H = 480, K = 1080 / W; // analysis grid (quarter resolution)
 const segs = Object.fromEntries(tl.segments.map((s) => [s.id, s]));
-const zoomAt = (t) => { let z = 1; tl.cards.forEach((c) => { if (c.zoom && !c.hide) { const g = segs[c.seg]; if (g && t >= g.start && t < g.end + 0.1) z = c.zoom; } }); return z; };
+const zoomAt = (t) => { let z = 1; tl.cards.forEach((c) => { if (c.zoom && (!c.hide || c.punch)) { const g = segs[c.seg]; if (g && t >= g.start && t < g.end + 0.1) z = c.zoom; } }); return z; };
 
 function silhouette(m, q) {
   const raw = execFileSync('ffmpeg', ['-v', 'error', '-i', m.file, '-vf', `scale=${W}:${H},format=gray`, '-f', 'rawvideo', '-'], { maxBuffer: 1 << 28 });

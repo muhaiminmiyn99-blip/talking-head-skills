@@ -14,9 +14,11 @@ const layer = process.argv[5] ?? 'front'; // front: captions + B-roll + front po
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(outDir, { recursive: true });
   const browser = await puppeteer.launch({
-    executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    executablePath: process.env.CHROME_PATH || [
+      'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome',
+    ].find((f) => fs.existsSync(f)),
     headless: true,
-    args: ['--allow-file-access-from-files'],
+    args: ['--allow-file-access-from-files', ...(process.platform === 'linux' ? ['--no-sandbox'] : [])],
   });
   const page = await browser.newPage();
   await page.setViewport({ width: tl.output.width, height: tl.output.height });

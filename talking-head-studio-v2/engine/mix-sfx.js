@@ -39,7 +39,7 @@ if (tl.sfx?.mode === 'clean') {
     ['select', 'iconpop'].forEach((ty) => { const e = engine.find((x) => x.type === ty && x.t >= b.start + 0.4 && x.t < b.end - 0.3); if (e) ev.push({ t: snap(e.t), type: ty, gain: 0.6, pr: 1 }); });
   });
   (tl.popups || []).forEach((q) => { const ty = q.kind === 'icon' ? 'iconpop' : 'select'; const e = engine.find((x) => x.type === ty && x.t >= q.start - 0.5 && x.t < q.end && !inPart(x.t)); if (e) ev.push({ t: snap(e.t), type: ty, gain: 0.6, pr: 1 }); });
-  tl.cards.filter((c) => c.zoom && !c.hide).forEach((c) => ev.push({ t: snap(segs[c.seg].start, 0.12), type: 'bass', gain: 0.5, pr: 2 }));
+  tl.cards.filter((c) => c.zoom && (!c.hide || c.punch)).forEach((c) => ev.push({ t: snap(segs[c.seg].start, 0.12), type: 'bass', gain: 0.5, pr: 2 }));
   // R3: a short click when each lime key word pops (same word clock as captions.html)
   if (tl.sfx.r3keys) tl.cards.filter((c) => c.r3 && !c.hide).forEach((c) => { const g = segs[c.seg]; const ws = [c.lead, c.key, c.sub].filter(Boolean).join(' ').split(' '); const tot = ws.reduce((a, w) => a + w.length + 1, 0);
     const lead = c.lead ? c.lead.split(' ') : []; const acc = lead.reduce((a, w) => a + w.length + 1, 0); ev.push({ t: g.start + (g.end - g.start) * 0.8 * acc / tot, type: 'click', gain: 0.4, pr: 1 }); });
@@ -57,7 +57,7 @@ if (tl.sfx?.mode === 'clean') {
     events.push({ t: b.start, type: 'riser', gain: 0.45 }, { t: b.start, type: 'boom', gain: 0.55 }, { t: b.end - 0.05, type: 'tail', gain: 0.4 });
     if (b.scene === 'ai-icon') events.push({ t: b.start + 0.05, type: 'aihit', gain: 0.5 });
   });
-  tl.cards.filter((c) => c.zoom && !c.hide).forEach((c) => events.push({ t: segs[c.seg].start, type: 'bass', gain: 0.6 }));
+  tl.cards.filter((c) => c.zoom && (!c.hide || c.punch)).forEach((c) => events.push({ t: segs[c.seg].start, type: 'bass', gain: 0.6 }));
   events.push({ t: 0.02, type: 'glass', gain: 0.35 });
   if (tl.endcard) events.push({ t: tl.endcard.start, type: 'boom', gain: 0.5 }, { t: tl.endcard.start, type: 'glass', gain: 0.3 });
 }

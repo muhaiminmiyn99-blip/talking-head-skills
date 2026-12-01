@@ -16,7 +16,7 @@ const tmp = 'pieces'; fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdir
 const enc = ['-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-pix_fmt', 'yuv420p', '-r', String(fps), '-an'];
 
 // Punch-in zoom: instant cut-in at the segment start, held until the segment ends (+0.1 s). Source time = it + piece start.
-const zoomAt = (start) => '1+' + (tl.cards.filter((c) => c.zoom && !c.hide).map((c) => {
+const zoomAt = (start) => '1+' + (tl.cards.filter((c) => c.zoom && (!c.hide || c.punch)).map((c) => {
   const g = segs[c.seg]; return `${(c.zoom - 1).toFixed(3)}*between(it+${start.toFixed(4)},${g.start},${g.end + 0.1})`;
 }).join('+') || '0');
 
@@ -84,7 +84,7 @@ if (useBehind) {
 const aIdx = ins.filter((x) => x === '-i').length;
 const duckExpr = (tl.duck || []).map((d) => { const a = d.t - t0, b = a + d.d; return `(1-0.94*clip((t-${(a - 0.04).toFixed(3)})/0.04,0,1)*clip((${(b + 0.04).toFixed(3)}-t)/0.04,0,1))`; }).join('*');
 const duckF = duckExpr ? `volume='${duckExpr}':eval=frame,` : '';
-if (sfxTrack) { ins.push('-i', sfxTrack); graph += `;[2:a]${duckF}aresample=48000[va];[va][${aIdx}:a]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.89:attack=2:release=60:level=false[a]`; }
+if (sfxTrack) { ins.push('-i', sfxTrack); graph += `;[2:a]${duckF}aresample=48000,apad[va];[va][${aIdx}:a]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.89:attack=2:release=60:level=false[a]`; }
 ff([...ins, '-filter_complex', graph, '-map', '[v]', '-map', sfxTrack ? '[a]' : '2:a',
   '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-r', String(fps), '-c:a', 'aac', '-b:a', '192k',
   '-movflags', '+faststart', '-t', String(t1 - t0), out]);
